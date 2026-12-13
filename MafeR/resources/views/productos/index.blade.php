@@ -1,0 +1,9 @@
+@extends('layouts.app')
+@section('title', 'Productos')
+@section('heading', 'Productos')
+@section('content')
+<div class="toolbar"><form method="GET" class="search-form"><input name="buscar" value="{{ request('buscar') }}" placeholder="Buscar por nombre o SKU"><button class="btn secondary">Buscar</button></form><a href="{{ route('productos.create') }}" class="btn primary">＋ Nuevo producto</a></div>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Producto</th><th>SKU</th><th>Precio COP / USD</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+@forelse($productos as $producto)<tr><td><b>{{ $producto->nombre }}</b><small class="subline">{{ $producto->categoria?->nombre ?? 'Sin categoría' }} · Talla {{ $producto->talla ?? '—' }} · {{ $producto->color ?? '—' }}</small></td><td class="mono">{{ $producto->sku }}</td><td class="money">${{ number_format($producto->precio_cop, 0, ',', '.') }} COP<small class="subline">{{ $trm && $trm['valor'] > 0 ? 'USD $'.number_format($producto->precio_cop / $trm['valor'], 2, '.', ',') : 'USD no disponible' }}</small></td><td><span class="stock {{ $producto->stock < 10 ? 'low' : '' }}">{{ $producto->stock }} uds.</span></td><td><span class="status {{ $producto->activo ? 'confirmado' : 'cancelado' }}">{{ $producto->activo ? 'Activo' : 'Inactivo' }}</span></td><td><div class="actions"><a href="{{ route('productos.edit', $producto) }}" class="icon-link">Editar</a><form method="POST" action="{{ route('productos.destroy', $producto) }}" onsubmit="return confirm('¿Eliminar este producto?')">@csrf @method('DELETE')<button class="link-danger">Eliminar</button></form></div></td></tr>
+@empty<tr><td colspan="6"><div class="empty-state">No hay productos para mostrar.</div></td></tr>@endforelse</tbody></table></div><div class="pagination-wrap">{{ $productos->links() }}</div></section>
+@endsection

@@ -1,0 +1,617 @@
+{
+  "info": {
+    "_postman_id": "f4e1c2aa-5c91-4ad0-a01d-20261209mafer",
+    "name": "MafeR Ropa Deportiva - API v1",
+    "description": "Pruebas del taller ADSO para MafeR (ropa deportiva): estado, login Sanctum, productos, categorías, clientes, pedidos, reporte de inventario e integraciones externas (API Colombia, TRM y Open-Meteo).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "producto_id",
+      "value": "1"
+    },
+    {
+      "key": "cliente_id",
+      "value": "1"
+    },
+    {
+      "key": "pedido_id",
+      "value": "1"
+    },
+    {
+      "key": "categoria_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Estado API (reto básico)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/estado"
+      }
+    },
+    {
+      "name": "02 - Departamentos Colombia (consumo externo)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/departamentos"
+      }
+    },
+    {
+      "name": "03 - TRM actual (consumo externo)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/trm"
+      }
+    },
+    {
+      "name": "04 - Login vendedor (Sanctum)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login responde 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "if (body.token) pm.collectionVariables.set('token', body.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"vendedor@mafer.local\",\n  \"password\": \"MafeR123!\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/login"
+      }
+    },
+    {
+      "name": "05 - Listar productos (paginado)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Lista productos', function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json().data || [];",
+              "if (data.length) pm.collectionVariables.set('producto_id', data[0].id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/productos?buscar=camiseta&precio_max=100000"
+      }
+    },
+    {
+      "name": "06 - Ver producto",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/productos/{{producto_id}}"
+      }
+    },
+    {
+      "name": "07 - Crear producto (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Producto creado con 201', function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "if (body.data && body.data.id) pm.collectionVariables.set('producto_id', body.data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Camiseta Postman\",\n  \"sku\": \"POSTMAN-001\",\n  \"descripcion\": \"Producto creado desde la colección\",\n  \"categoria_id\": 1,\n  \"talla\": \"M\",\n  \"color\": \"Rojo\",\n  \"precio_cop\": 49900,\n  \"stock\": 25,\n  \"activo\": true\n}"
+        },
+        "url": "{{base_url}}/api/v1/productos"
+      }
+    },
+    {
+      "name": "08 - Actualizar producto",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Camiseta Postman actualizada\",\n  \"sku\": \"POSTMAN-001\",\n  \"precio_cop\": 52900,\n  \"stock\": 30,\n  \"activo\": true\n}"
+        },
+        "url": "{{base_url}}/api/v1/productos/{{producto_id}}"
+      }
+    },
+    {
+      "name": "09 - POST inválido (espera 422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('La validación responde 422', function () { pm.response.to.have.status(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"\",\n  \"sku\": \"\",\n  \"precio_cop\": -5,\n  \"stock\": -1\n}"
+        },
+        "url": "{{base_url}}/api/v1/productos"
+      }
+    },
+    {
+      "name": "10 - Listar clientes",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/clientes"
+      }
+    },
+    {
+      "name": "11 - Crear cliente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Cliente creado con 201', function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "if (body.data && body.data.id) pm.collectionVariables.set('cliente_id', body.data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cliente Postman\",\n  \"nit_o_cedula\": \"900555222-1\",\n  \"telefono\": \"3005552222\",\n  \"departamento\": \"Cundinamarca\",\n  \"ciudad\": \"Soacha\",\n  \"direccion\": \"Calle 10 # 20-30\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/clientes"
+      }
+    },
+    {
+      "name": "12 - Crear pedido (transacción + stock)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Pedido creado con 201', function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "if (body.data && body.data.id) pm.collectionVariables.set('pedido_id', body.data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cliente_id\": {{cliente_id}},\n  \"items\": [\n    {\"producto_id\": {{producto_id}}, \"cantidad\": 2}\n  ]\n}"
+        },
+        "url": "{{base_url}}/api/v1/pedidos"
+      }
+    },
+    {
+      "name": "13 - Listar pedidos del vendedor",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/pedidos"
+      }
+    },
+    {
+      "name": "14 - Cambiar estado del pedido",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"confirmado\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/pedidos/{{pedido_id}}/estado"
+      }
+    },
+    {
+      "name": "15 - Eliminar producto (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/productos/{{producto_id}}",
+        "description": "Se ejecuta al final: el producto de prueba ya está en un pedido, por eso la API responde 409 (no se borra para proteger el historial). Si el producto no tiene pedidos, responde 204."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Eliminar devuelve 204 (o 409 si ya tiene pedidos)', function () { pm.expect([204, 409]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Listar categorías (API interna nueva)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Lista categorías', function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json().data || [];",
+              "if (data.length) pm.collectionVariables.set('categoria_id', data[0].id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/categorias"
+      }
+    },
+    {
+      "name": "17 - Crear categoría (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Categoría creada', function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "if (body.data) pm.collectionVariables.set('categoria_id', body.data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Natación {{$timestamp}}\",\n  \"descripcion\": \"Trajes de baño y gorros de natación.\",\n  \"clima_ideal\": \"calido\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/categorias"
+      }
+    },
+    {
+      "name": "18 - Crear categoría inválida (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Validación 422', function () { pm.response.to.have.status(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"\",\n  \"clima_ideal\": \"nieve\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/categorias"
+      }
+    },
+    {
+      "name": "19 - Productos por categoría",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/productos?categoria_id={{categoria_id}}&talla=M"
+      }
+    },
+    {
+      "name": "20 - Reporte de inventario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Reporte de inventario', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/reportes/inventario?umbral=30"
+      }
+    },
+    {
+      "name": "21 - Clima y ropa recomendada (Open-Meteo)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Clima 200 o 503 controlado', function () { pm.expect([200, 503]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/clima?ciudad=Bogotá"
+      }
+    },
+    {
+      "name": "22 - Cerrar sesión API",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/logout"
+      }
+    }
+  ]
+}

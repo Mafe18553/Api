@@ -1,0 +1,4 @@
+
+
+Usuario: admin@mafer.local | Clave: MafeR123!
+Lee README.md para instalar, probar en Postman y revisar los endpoints.
